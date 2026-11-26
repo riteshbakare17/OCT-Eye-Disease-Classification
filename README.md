@@ -1,242 +1,385 @@
-# Human Eye Disease Classification from Retinal OCT Images Using Deep Learning
+# Retinal OCT Eye Disease Classification Using Deep Learning
 
-A Deep Learning Lab mini-project. A CNN (MobileNetV3Large, transfer learning) classifies retinal
-**OCT** images into **CNV, DME, DRUSEN, NORMAL**, explains predictions with **Grad-CAM**, and is
-presented in a **Streamlit** web app.
+An end-to-end deep learning project that classifies retinal Optical Coherence Tomography (OCT) images into four categories: **CNV, DME, DRUSEN, and NORMAL**.
 
-> **Medical disclaimer.** This is an educational project. It is not a medical device, has not been
-> clinically validated, and must never be used to diagnose or rule out an eye disease.
+Built using TensorFlow, Keras, MobileNetV3Large and Transfer Learning, this project provides an interactive Streamlit application with Grad-CAM visualizations, model evaluation and patient-level dataset validation.
 
----
-
-## Quick start (the short version)
-
-> New to this? Read **RUN_GUIDE.md** first: it has the exact click-by-click steps (Colab training, then the Windows app).
-
-1. Install Python 3.10, 3.11 or 3.12 and run `pip install -r requirements.txt` (details in section 10).
-2. Download the dataset and arrange it as `dataset/train|val|test/<class>/` (section 11).
-3. Check it: `python validate_dataset.py`
-4. Train: `python train_model.py --quick` (small CPU run) or `python train_model.py` (full run; a GPU, e.g. Google Colab, is strongly recommended).
-5. Evaluate: `python evaluate_model.py`
-6. Launch the app: `streamlit run app.py`
-
-No dataset or trained model is included in this repository. You must download the data and train
-the model yourself; the app shows a clear message until `models/oct_mobilenetv3.keras` exists.
+**Repository:** https://github.com/riteshbakare17/OCT-Eye-Disease-Classification
 
 ---
 
-## 1. Abstract
-Optical Coherence Tomography (OCT) produces cross-sectional images of the retina. This project
-fine-tunes an ImageNet-pretrained MobileNetV3Large to classify four categories of retinal OCT
-images. It follows a two-stage transfer-learning procedure, uses class weights for the imbalanced
-classes, evaluates on a held-out test set (accuracy, per-class precision/recall/F1, confusion
-matrix, ROC-AUC), and uses Grad-CAM to visualise which image regions influenced a prediction.
+## 1. Project Overview
 
-## 2. Problem statement
-Reading large numbers of OCT scans manually is time-consuming. The project asks whether a
-convolutional neural network can learn to separate four common OCT categories from images alone,
-and how reliably it does so on unseen scans.
+Optical Coherence Tomography (OCT) is a non-invasive imaging technique used to capture cross-sectional images of the retina.
 
-## 3. Objectives
-- Build a four-class OCT classifier with transfer learning (TensorFlow/Keras).
-- Use consistent preprocessing for training, validation, testing and inference.
-- Evaluate honestly on a separate test set and report real numbers only.
-- Explain predictions with Grad-CAM and discuss its limits.
-- Provide a clean, reproducible Streamlit demonstration.
+This project uses a convolutional neural network based on MobileNetV3Large to classify retinal OCT images into four categories.
 
-## 4. Existing system and proposed system
-**Existing (the uploaded GitHub project)** - audit findings:
-- The model used `MobileNetV3Large(include_top=True, classes=1000)` and put a 4-unit layer *on top of
-  the 1000-class ImageNet output* (a softmax feeding another layer), and trained every layer from epoch 1.
-- No early stopping, checkpointing, seed or class weights; the last epoch was used.
-- Model files inconsistent (`.h5` in one notebook, `.keras` in the app); class names were taken from
-  `os.listdir` (order not guaranteed) or hard-coded.
-- The app reloaded the model on every click, leaked temp files, accepted any file type, showed no
-  confidence values, and contained overclaiming text (e.g. "increasing diagnostic accuracy").
-- `recommendation.py` gave drug names, numeric targets and rigid follow-up schedules.
+### Supported Classes
 
-**Proposed (this project):**
-- `include_top=False` backbone + global pooling + dropout + a 4-unit softmax head.
-- Two-stage training (frozen backbone, then limited fine-tuning), early stopping, checkpoints,
-  class weights, fixed seed.
-- One shared preprocessing/inference path; class order saved in `models/model_metadata.json` and verified on load.
-- Dataset validation including a **patient-overlap check**, and a script to build a patient-level validation split.
-- Evaluation pipeline, Grad-CAM, cached-model Streamlit app, educational (not prescriptive) text.
-
-## 5. Dataset description and source
-The project is designed for the public retinal OCT dataset of **Kermany et al.** ("Identifying
-Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning", *Cell*, 2018). It contains
-labelled OCT B-scans (Spectralis OCT) in four classes: CNV, DME, DRUSEN, NORMAL. Filenames follow
-`DISEASE-<patientID>-<imageNumber>.jpeg`.
-
-**Where to get it (check the access terms/licence on the page you use):**
-- Mendeley Data: search for *"Large Dataset of Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images"* (Kermany, Zhang, Goldbaum).
-- Kaggle mirror: search for *"Retinal OCT Images (optical coherence tomography)"* (the dataset commonly referred to as Kermany2018 / OCT2017).
-
-**Size:** the OCT2017 collection is commonly described as 84,495 images. The copy used in the
-original notebook contained 109,310 images across train/val/test, so different copies exist.
-**Treat any number as unverified until `python validate_dataset.py` prints the counts of YOUR copy.**
-That report is saved to `results/dataset_report.json`.
-
-**Important data-quality note.** The original OCT2017 download, as far as we know, has a very small validation folder
-and consecutive B-scans from one patient look alike. Random image-level splitting inflates test
-accuracy (see *"Inflation of test accuracy due to data leakage in deep learning-based classification
-of OCT images"*, Scientific Data, 2022). That is why this project includes
-`validate_dataset.py` (patient-overlap check) and `make_patient_split.py` (whole-patient validation split).
-If patient IDs cannot be parsed from the filenames of your copy, patient-level separation
-**cannot be verified** and you should say so in your report.
-
-## 6. System requirements
-| Item | Requirement |
+| Class | Description |
 |---|---|
-| OS | Windows 10/11 (also works on Linux/macOS) |
-| Python | 3.10, 3.11 or 3.12 (TensorFlow 2.16 supports 3.9-3.12) |
-| Disk | A few GB for the dataset plus the trained model (~tens of MB) |
+| CNV | Choroidal Neovascularization |
+| DME | Diabetic Macular Edema |
+| DRUSEN | Retinal Drusen |
+| NORMAL | Normal retinal OCT image |
 
-## 7. Software and hardware requirements
-- Software: see `requirements.txt` (TensorFlow 2.16.2, Keras 3, NumPy, Pillow, scikit-learn, Matplotlib, pandas, Streamlit).
-- Hardware: any modern laptop runs the **app**. **Training** on CPU works but is slow; use `--quick`.
-  Native Windows TensorFlow has no GPU support after version 2.10, so for a GPU use **Google Colab**
-  (free GPU runtime; `notebooks/Train_on_Colab.ipynb`) or WSL2 with CUDA.
-- The first training run downloads ImageNet weights, so it needs an internet connection.
+## 2. Key Features
 
-## 8. Architecture and workflow
-```
-Dataset (train / val / test)
-   -> validate_dataset.py          (structure, counts, patient overlap)
-   -> train_model.py               (stage 1: head only, stage 2: fine-tune top layers)
-   -> models/oct_mobilenetv3.keras + model_metadata.json + results/training_curves.png
-   -> evaluate_model.py            (test set: report, confusion matrix, ROC-AUC)
-   -> app.py  (uses inference.py + gradcam.py + recommendation.py)
-```
-Files: `config.py` (all constants), `utils.py` (preprocessing and data pipeline), `model.py`,
-`inference.py`, `gradcam.py`, `reporting.py` (plots), `recommendation.py` (educational text),
-`tests/` (automatic checks), `notebooks/`.
+- Four-class retinal OCT image classification.
+- MobileNetV3Large with ImageNet transfer learning.
+- Two-stage training and fine-tuning.
+- Image preprocessing and data augmentation.
+- Class-weighted training to address class imbalance.
+- Patient-level data leakage validation.
+- Early stopping and model checkpointing.
+- Evaluation using accuracy, precision, recall, F1-score and ROC-AUC.
+- Confusion matrix and ROC curve visualizations.
+- Grad-CAM heatmaps for model explainability.
+- Interactive Streamlit web application.
+- Automated tests for important project components.
 
-## 9. Model explanation
-```
-Input 224x224x3 (raw 0-255 pixels)
- -> MobileNetV3Large backbone (ImageNet weights, include_top=False, built-in rescaling) -> 7x7x960
- -> GlobalAveragePooling2D -> Dropout(0.3) -> Dense(4, softmax)
-```
-- **Transfer learning:** reuse features learned on ImageNet; train a new head, then gently fine-tune.
-- **Why MobileNetV3Large:** small and fast (about 3 million backbone parameters), so it is practical
-  for a student machine, and it is a strong pretrained feature extractor.
-- **Stage 1** (frozen backbone, learning rate 1e-3) then **Stage 2** (top 30 backbone layers unfrozen,
-  BatchNorm layers kept frozen, learning rate 1e-5). Fine-tuning comes second so that the random
-  new head does not send large, damaging gradients into pretrained layers.
-- **Loss/optimizer:** sparse categorical cross-entropy, Adam.
-- **Imbalance:** "balanced" class weights `total / (4 x class_count)` on the training set.
-- **Augmentation (training only):** about 5 degrees rotation, 5% shifts, 10% zoom, mild contrast. No vertical flips.
-- **Preprocessing:** bilinear resize to 224x224, RGB. MobileNetV3 rescales pixels internally, so
-  nothing else normalises them (the same `utils.resize_image` is used everywhere).
-- **Grad-CAM:** uses the backbone's final 7x7x960 feature map and the gradient of the class score.
+## 3. Model Architecture
 
-## 10. Installation (Windows)
-```bat
-:: 1. Install Python 3.10-3.12 from python.org (tick "Add Python to PATH")
-cd human-eye-disease-prediction
-python -m venv venv
-venv\Scripts\activate
+The project uses MobileNetV3Large as a pretrained feature extractor.
+
+**Architecture:**
+
+```text
+Input Image (224 × 224 × 3)
+          |
+          v
+MobileNetV3Large
+(include_top=False)
+          |
+          v
+Global Average Pooling
+          |
+          v
+Dropout (0.3)
+          |
+          v
+Dense Layer (4 neurons)
+          |
+          v
+Softmax Activation
+          |
+          v
+CNV / DME / DRUSEN / NORMAL
+```
+
+### Transfer Learning Strategy
+
+**Stage 1 – Feature Extraction**
+- Freeze the pretrained MobileNetV3Large backbone.
+- Train the newly added classification head.
+- Learning rate: 0.001.
+
+**Stage 2 – Fine-tuning**
+- Unfreeze the top 30 backbone layers.
+- Keep Batch Normalization layers frozen.
+- Fine-tune with a smaller learning rate of 0.00001.
+
+## 4. Technologies Used
+
+- Python 3.10–3.12
+- TensorFlow and Keras
+- MobileNetV3Large
+- NumPy and Pandas
+- Scikit-learn
+- Matplotlib
+- Pillow
+- Streamlit
+- Git and GitHub
+
+## 5. Project Structure
+
+```text
+OCT-Eye-Disease-Classification/
+│
+├── app.py
+├── train_model.py
+├── model.py
+├── inference.py
+├── gradcam.py
+├── evaluate_model.py
+├── validate_dataset.py
+├── make_patient_split.py
+├── config.py
+├── utils.py
+├── utils_io.py
+├── reporting.py
+├── recommendation.py
+│
+├── models/
+│   ├── oct_mobilenetv3.keras
+│   └── model_metadata.json
+│
+├── results/
+│   ├── classification_report.json
+│   ├── classification_report.txt
+│   ├── confusion_matrix.csv
+│   ├── confusion_matrix.png
+│   ├── confusion_matrix_normalized.png
+│   ├── roc_curves.png
+│   ├── training_curves.png
+│   └── test_metrics.json
+│
+├── dataset/
+├── notebooks/
+├── tests/
+│
+├── requirements.txt
+├── README.md
+└── RUN_GUIDE.md
+```
+
+## 6. Dataset Download
+
+The project uses the publicly available **OCT2017 retinal OCT dataset** by Kermany et al.
+
+**Official dataset download:**
+
+https://data.mendeley.com/datasets/rscbjbr9sj/3
+
+- Dataset: Large Dataset of Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images.
+- Version: 3.
+- Original contributors: Daniel Kermany, Kang Zhang and Michael Goldbaum.
+- License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+- The dataset is approximately 7.86 GB.
+
+Download the dataset from Mendeley Data and extract the OCT images. Follow the dataset's research-use terms and attribution requirements.
+
+### Expected Dataset Structure
+
+The training pipeline expects the following structure:
+
+```text
+dataset/
+│
+├── train/
+│   ├── CNV/
+│   ├── DME/
+│   ├── DRUSEN/
+│   └── NORMAL/
+│
+├── val/
+│   ├── CNV/
+│   ├── DME/
+│   ├── DRUSEN/
+│   └── NORMAL/
+│
+└── test/
+    ├── CNV/
+    ├── DME/
+    ├── DRUSEN/
+    └── NORMAL/
+```
+
+If your downloaded dataset has a different folder structure, arrange it as shown above or use the provided patient-splitting script.
+
+### Patient-Level Data Splitting
+
+To create a patient-level validation split from an existing OCT dataset:
+
+```bash
+python make_patient_split.py --source "C:\path\to\OCT2017" --output dataset --val-fraction 0.1
+```
+
+This helps prevent images from the same patient appearing in multiple data splits.
+
+Validate the dataset:
+
+```bash
+python validate_dataset.py
+```
+
+For additional image and duplicate checks:
+
+```bash
+python validate_dataset.py --check-images --check-duplicates
+```
+
+## 7. Installation and Setup
+
+### Prerequisites
+
+- Python 3.10, 3.11 or 3.12 (64-bit).
+- Git.
+- Internet connection for installing dependencies and downloading pretrained ImageNet weights during training.
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/riteshbakare17/OCT-Eye-Disease-Classification.git
+
+cd OCT-Eye-Disease-Classification
+```
+
+### Step 2: Create a Virtual Environment
+
+**Windows:**
+
+```bash
+python -m venv .venv
+
+.venv\Scripts\activate
+```
+
+**Linux / macOS:**
+
+```bash
+python3 -m venv .venv
+
+source .venv/bin/activate
+```
+
+### Step 3: Install Dependencies
+
+```bash
 python -m pip install --upgrade pip
+
 pip install -r requirements.txt
 ```
-If `pip install tensorflow` fails, check `python --version` (must be 3.9-3.12, 64-bit).
 
-## 11. Dataset setup
-1. Download and unzip the dataset (section 5). The download usually has `train/`, `test/` (and a tiny `val/`).
-2. **Recommended:** build the final folders with a patient-level validation split:
-   ```bat
-   python make_patient_split.py --source "C:\path\to\OCT2017" --output dataset --val-fraction 0.1
-   ```
-   (`--mode move` avoids duplicating files.) Alternatively copy the folders by hand so you get:
-   ```
-   dataset/train/{CNV,DME,DRUSEN,NORMAL}/   dataset/val/{...}/   dataset/test/{...}/
-   ```
-3. Validate:
-   ```bat
-   python validate_dataset.py
-   python validate_dataset.py --check-images --check-duplicates   :: slower, optional
-   ```
-   Read the "Patient-level check" line. If it reports shared patients, your test accuracy may be optimistic.
+## 8. Run the Application (Without Retraining)
 
-## 12. Model training commands
-```bat
-python train_model.py --quick                  :: 500 images/class, 3+2 epochs (CPU friendly)
-python train_model.py --max-per-class 3000     :: bigger subset
-python train_model.py                          :: full training (use a GPU, e.g. Colab)
-```
-Options: `--head-epochs`, `--finetune-epochs`, `--batch-size`, `--no-class-weights`, `--seed`.
-Outputs: `models/oct_mobilenetv3.keras`, `models/model_metadata.json`,
-`results/training_curves.png`, `results/training_history.json`.
-The model is **not** retrained when the app starts.
+The repository includes a previously trained model and its metadata.
 
-## 13. Evaluation commands
-```bat
-python evaluate_model.py
-```
-Writes to `results/`: `test_metrics.json`, `classification_report.txt/.json`,
-`confusion_matrix.png`, `confusion_matrix_normalized.png`, `confusion_matrix.csv`, `roc_curves.png`.
+After cloning the repository and installing dependencies, run:
 
-## 14. Streamlit launch command
-```bat
+```bash
 streamlit run app.py
 ```
 
-## 15. Expected application workflow
-1. **Home / Dataset and Model / About** - project explanation (no model needed).
-2. **Disease Identification** - upload a JPG/PNG OCT image -> validation -> preview -> click **Predict**
-   -> predicted class, confidence for all four classes, bar chart, original vs Grad-CAM, educational description.
-3. **Model Evaluation** - shows only the files that exist in `results/`.
+Open the local URL displayed in the terminal, usually:
 
-## 16. Actual evaluation results
-**No results are included.** Run the training and evaluation commands, then copy the values from
-`results/test_metrics.json` and the plots into your report. Template:
+```text
+http://localhost:8501
+```
 
-| Metric | Your value |
-|---|---|
-| Test accuracy | _fill after running_ |
-| Macro F1 | _fill after running_ |
-| Per-class F1 (CNV / DME / DRUSEN / NORMAL) | _fill after running_ |
-| Macro ROC-AUC | _fill after running_ |
-| Training set used (full or `--max-per-class N`) | _fill_ |
+### Application Workflow
 
-Report whether you trained on the full data or a subset. Do not quote numbers from the original
-GitHub project as your own results.
+1. Open the Streamlit application.
+2. Navigate to the disease identification section.
+3. Upload a retinal OCT image in JPG or PNG format.
+4. View the predicted disease category.
+5. Examine the confidence scores for all four classes.
+6. View the Grad-CAM heatmap to understand which image regions influenced the prediction.
 
-## 17. Limitations
-- Not clinically validated; not a diagnostic tool.
-- 2D single slices only; no patient history, no other tests.
-- The classifier always picks one of four classes, even for unrelated images (the app only warns about clearly coloured images).
-- Public data come from limited centres and one device type; performance on other scanners is unknown.
-- Possible patient-level leakage depending on how the dataset copy was split.
-- Softmax confidence is not a calibrated probability of being correct.
-- Grad-CAM is coarse (7x7) and not validated against expert annotations.
-- Automatic tests in this repository use random noise images and check code paths only, not accuracy.
+**Important:** The trained model is used for inference. You do not need to download the training dataset or retrain the model just to run the application.
 
-## 18. Future scope
-Patient-level cross-validation, external validation on another dataset, calibration and
-out-of-distribution detection, comparison with other backbones (EfficientNet, ResNet, ViT), segmentation of
-fluid regions, and evaluation together with clinicians.
+## 9. Train the Model from Scratch
 
-## 19. Ethical considerations and medical disclaimer
-Medical AI can cause harm if over-trusted. This project is for learning only: it is not validated,
-may be biased by the data it was trained on, and cannot replace a qualified ophthalmologist. Only use
-data you are allowed to use, respect the dataset licence/terms, never upload real patient images to
-public services, and never present the accuracy as proof of clinical usefulness.
+If you want to reproduce the training process, download and prepare the dataset first.
+
+### Quick Training (CPU-friendly subset)
+
+```bash
+python train_model.py --quick
+```
+
+### Training on a Larger Subset
+
+```bash
+python train_model.py --max-per-class 3000
+```
+
+### Full Training
+
+```bash
+python train_model.py
+```
+
+A GPU environment such as Google Colab is recommended for full training.
+
+The training process generates the trained model, metadata and training reports.
+
+## 10. Model Evaluation
+
+Run the evaluation script after preparing the dataset and training the model:
+
+```bash
+python evaluate_model.py
+```
+
+The evaluation reports include:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- Confusion Matrix
+- ROC-AUC
+
+Evaluation files are stored in the `results/` directory.
+
+Refer to `results/test_metrics.json` for the actual test metrics. Results depend on the dataset split and training configuration.
+
+## 11. Grad-CAM Explainability
+
+Grad-CAM (Gradient-weighted Class Activation Mapping) generates a heatmap showing image regions that influenced the model's prediction.
+
+This provides a visual explanation of model behaviour. However, it does not prove that the highlighted region represents the actual disease location.
+
+## 12. Run Automated Tests
+
+To run the project tests:
+
+```bash
+pytest -q tests
+```
+
+The tests check important application and pipeline functionality. They do not establish clinical accuracy.
+
+## 13. Results and Visualizations
+
+The repository includes evaluation artifacts such as:
+
+- Confusion matrix.
+- Normalized confusion matrix.
+- ROC curves.
+- Classification report.
+- Training curves.
+- Dataset report.
+- Test metrics.
+
+These can be viewed directly in the `results/` directory.
+
+## 14. Limitations
+
+- The model is not clinically validated.
+- Predictions are based on individual 2D OCT images without patient history or other clinical information.
+- Performance may vary across datasets, imaging devices and clinical settings.
+- The model always selects one of the four supported classes.
+- Softmax confidence scores are not necessarily calibrated probabilities.
+- Grad-CAM visualizations are approximate explanations, not medical evidence.
+
+## 15. Future Improvements
+
+- Patient-level cross-validation.
+- External dataset validation.
+- Confidence calibration and out-of-distribution detection.
+- Comparison with additional CNN architectures.
+- Further evaluation with qualified ophthalmologists.
+
+## 16. Dataset Citation
+
+Please acknowledge the original dataset contributors when using the OCT2017 dataset.
+
+Kermany, D., Zhang, K., & Goldbaum, M. (2018). *Large Dataset of Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images*. Mendeley Data, Version 3.
+
+https://doi.org/10.17632/rscbjbr9sj.3
+
+## 17. Author
+
+**Ritesh Bakare**
+
+GitHub: https://github.com/riteshbakare17
+
+Project Repository: https://github.com/riteshbakare17/OCT-Eye-Disease-Classification
 
 ---
 
-## Running the automatic tests
-```bat
-pytest -q tests
-```
-The tests create **tiny random-noise images** in a temporary folder and build the network without
-pretrained weights. They check that the code runs and shapes are correct (preprocessing, dataset
-validation, patient split, training/evaluation scripts, inference, Grad-CAM, app pages). They do
-not measure accuracy and do not use real medical images.
-Last run by the author of this package: 14 passed, TensorFlow-CPU 2.16.2, Keras 3.15.1, Streamlit 1.60.0, Python 3.12 (Linux).
+## Medical Disclaimer
 
-## Credits
-Adapted from an existing public GitHub OCT classification project (add the original repository link here).
-Dataset: Kermany et al., *Cell* 2018.
+This project is developed for academic and educational purposes only. It is not a medical device, has not been clinically validated, and must not be used as a substitute for professional medical advice, diagnosis or treatment.
