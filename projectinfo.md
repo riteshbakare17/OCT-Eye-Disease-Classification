@@ -1,7 +1,3 @@
-# Viva Guide: OCT Eye Disease Classification
-
-Answers are in simple language. Re-phrase them in your own words, and only quote numbers that
-come from YOUR `results/` folder.
 
 ## A. Project overview
 **Q1. What does your project do?**
