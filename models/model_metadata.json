@@ -1,0 +1,77 @@
+{
+  "project": "Human Eye Disease Classification from Retinal OCT Images",
+  "created": "2026-11-17T00:03:59",
+  "class_names": [
+    "CNV",
+    "DME",
+    "DRUSEN",
+    "NORMAL"
+  ],
+  "class_indices": {
+    "CNV": 0,
+    "DME": 1,
+    "DRUSEN": 2,
+    "NORMAL": 3
+  },
+  "input_shape": [
+    224,
+    224,
+    3
+  ],
+  "preprocessing": "Raw 0-255 RGB pixels, bilinear resize to 224x224. Rescaling to [-1, 1] happens INSIDE the MobileNetV3 backbone.",
+  "backbone": "MobileNetV3Large",
+  "pretrained_weights": "imagenet",
+  "seed": 42,
+  "environment": {
+    "python": "3.12.10",
+    "tensorflow": "2.16.2",
+    "keras": "3.15.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "gpu_devices": []
+  },
+  "parameters": {
+    "total": 3000196,
+    "trainable": 1590244,
+    "non_trainable": 1409952
+  },
+  "training": {
+    "batch_size": 32,
+    "head_epochs_max": 3,
+    "finetune_epochs_max": 2,
+    "epochs_run_stage1": 3,
+    "epochs_run_stage2": 2,
+    "learning_rate_head": 0.001,
+    "learning_rate_finetune": 1e-05,
+    "trainable_backbone_layers_in_finetuning": 24,
+    "dropout": 0.3,
+    "max_images_per_class": 500,
+    "class_weights_used": true,
+    "weights_chosen_from": "stage2",
+    "best_validation_epoch": {
+      "epoch_in_stage": 2,
+      "val_loss": 0.7193811535835266,
+      "val_accuracy": 0.7123494148254395
+    },
+    "training_minutes": 2.04
+  },
+  "data": {
+    "train_images_per_class": {
+      "CNV": 500,
+      "DME": 500,
+      "DRUSEN": 500,
+      "NORMAL": 500
+    },
+    "val_images_per_class": {
+      "CNV": 166,
+      "DME": 166,
+      "DRUSEN": 166,
+      "NORMAL": 166
+    },
+    "class_weights": {
+      "CNV": 1.0,
+      "DME": 1.0,
+      "DRUSEN": 1.0,
+      "NORMAL": 1.0
+    }
+  }
+}

@@ -1,0 +1,35 @@
+
+# Dataset: do not upload
+dataset/*
+!dataset/.gitkeep
+
+# Python environments
+.venv/
+.venv*/
+venv/
+venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Model files: exclude large trained weights for now
+models/*.keras
+models/*.h5
+models/*.weights.h5
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets
+kaggle.json
+.env
+.env.*
+# Checkpoints and nested model files
+models/checkpoints/
+models/**/*.keras
+models/**/*.h5
+models/**/*.weights.h5

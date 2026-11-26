@@ -1,0 +1,119 @@
+{
+  "errors": [],
+  "warnings": [],
+  "counts": {
+    "train": {
+      "CNV": 31830,
+      "DME": 9262,
+      "DRUSEN": 7389,
+      "NORMAL": 23019
+    },
+    "val": {
+      "CNV": 5375,
+      "DME": 2088,
+      "DRUSEN": 1227,
+      "NORMAL": 3299
+    },
+    "test": {
+      "CNV": 242,
+      "DME": 242,
+      "DRUSEN": 242,
+      "NORMAL": 242
+    }
+  },
+  "patient_leakage": {
+    "images_checked": 84457,
+    "unparsed_filenames": 0,
+    "verifiable": true,
+    "patients_total": 4657,
+    "patients_in_multiple_splits": 546,
+    "examples": {
+      "1016042": [
+        "test",
+        "train"
+      ],
+      "103044": [
+        "test",
+        "train"
+      ],
+      "1083927": [
+        "test",
+        "train"
+      ],
+      "1112835": [
+        "test",
+        "train"
+      ],
+      "1131664": [
+        "test",
+        "train"
+      ],
+      "1136126": [
+        "test",
+        "train"
+      ],
+      "1173253": [
+        "test",
+        "train"
+      ],
+      "1177084": [
+        "test",
+        "train"
+      ],
+      "1188386": [
+        "test",
+        "train"
+      ],
+      "1260317": [
+        "test",
+        "train"
+      ]
+    },
+    "message": "546 patient IDs appear in more than one split: test accuracy may be optimistic (data leakage)."
+  },
+  "duplicates": {
+    "cross_split_duplicates": 574,
+    "examples": [
+      [
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\test\\CNV\\CNV-1016042-1.jpeg",
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\train\\CNV\\CNV-1016042-22.jpeg"
+      ],
+      [
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\test\\CNV\\CNV-1016042-2.jpeg",
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\train\\CNV\\CNV-1016042-107.jpeg"
+      ],
+      [
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\test\\CNV\\CNV-1016042-3.jpeg",
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\train\\CNV\\CNV-1016042-195.jpeg"
+      ],
+      [
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\test\\CNV\\CNV-1016042-4.jpeg",
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\train\\CNV\\CNV-1016042-210.jpeg"
+      ],
+      [
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\test\\CNV\\CNV-103044-1.jpeg",
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\train\\CNV\\CNV-103044-5.jpeg"
+      ],
+      [
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\test\\CNV\\CNV-103044-10.jpeg",
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\train\\CNV\\CNV-103044-168.jpeg"
+      ],
+      [
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\test\\CNV\\CNV-103044-11.jpeg",
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\train\\CNV\\CNV-103044-188.jpeg"
+      ],
+      [
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\test\\CNV\\CNV-103044-12.jpeg",
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\train\\CNV\\CNV-103044-194.jpeg"
+      ],
+      [
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\test\\CNV\\CNV-103044-2.jpeg",
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\train\\CNV\\CNV-103044-7.jpeg"
+      ],
+      [
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\test\\CNV\\CNV-103044-3.jpeg",
+        "C:\\Users\\ASUS\\OneDrive\\Desktop\\human-eye-disease-prediction\\dataset\\train\\CNV\\CNV-103044-26.jpeg"
+      ]
+    ]
+  }
+}

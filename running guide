@@ -1,0 +1,4 @@
+cd /d "C:\Users\ASUS\OneDrive\Desktop\human-eye-disease-prediction"
+
+
+.venv312\Scripts\python.exe -m streamlit run app.py

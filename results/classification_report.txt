@@ -1,0 +1,10 @@
+              precision    recall  f1-score   support
+
+         CNV     0.8140    0.8678    0.8400       242
+         DME     0.8622    0.9050    0.8831       242
+      DRUSEN     0.8000    0.8430    0.8209       242
+      NORMAL     0.9900    0.8223    0.8984       242
+
+    accuracy                         0.8595       968
+   macro avg     0.8666    0.8595    0.8606       968
+weighted avg     0.8666    0.8595    0.8606       968
