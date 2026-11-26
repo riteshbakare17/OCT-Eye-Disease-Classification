@@ -30,6 +30,6 @@ kaggle.json
 .env.*
 # Checkpoints and nested model files
 models/checkpoints/
-models/**/*.keras
-models/**/*.h5
-models/**/*.weights.h5
+models/*.keras
+models/*.h5
+models/*.weights.h5
